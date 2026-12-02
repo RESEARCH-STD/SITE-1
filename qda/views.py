@@ -21,6 +21,7 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 
+from accounts.context_processors import sst_url
 from accounts.forms import StyledAuthenticationForm
 
 from .models import Project
@@ -85,6 +86,7 @@ def _config(request):
     user = request.user
     return {
         "projectsApi": reverse("qda:api_projects"),
+        "feedbackApi": reverse("qda:api_feedback"),
         "csrfToken": get_token(request),  # also sets the CSRF cookie the API calls need
         "user": (
             {"id": user.pk, "name": user.get_username(), "email": user.email}
@@ -106,7 +108,7 @@ def _config(request):
             "signup": reverse("accounts:signup"),
             "logout": reverse("accounts:logout"),
             "passwordChange": reverse("accounts:password_change"),
-            "site": reverse("core:home"),
+            "site": sst_url(),  # "" when there's no SST website to link to
         },
     }
 

@@ -1,7 +1,7 @@
 from django.urls import path
 from django.views.generic import RedirectView
 
-from . import api, views
+from . import api, feedback, views
 
 app_name = "qda"
 
@@ -18,6 +18,7 @@ urlpatterns = [
     path("about/", views.about, name="about"),
     path("api/projects/", api.project_list, name="api_projects"),
     path("api/projects/<str:client_id>/", api.project_detail, name="api_project"),
+    path("api/feedback/", feedback.submit, name="api_feedback"),
 ]
 
 # Addresses from the earlier static version of the tool (e.g. a bookmarked

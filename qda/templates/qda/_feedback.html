@@ -1,0 +1,76 @@
+{# "Send feedback" (static/qda/js/feedback.js posts it to qda/feedback.py). #}
+{# Opened by any link with data-bs-target="#tb-feedback". The kinds match   #}
+{# Feedback.KIND_CHOICES in qda/models.py.                                   #}
+<style>
+  .tb-feedback-kinds { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .tb-feedback-kinds .btn { font-size: .82rem; }
+  .tb-feedback-preview { max-height: 11rem; overflow: auto; margin: .4rem 0 0; padding: .6rem .7rem; border-radius: .5rem;
+    background: var(--tb-canvas); color: var(--tb-ink); font-size: .72rem; white-space: pre-wrap; word-break: break-word; }
+  .tb-feedback-thanks i { font-size: 2.6rem; }
+</style>
+<div class="modal fade" id="tb-feedback" tabindex="-1" aria-labelledby="tb-feedback-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <form class="modal-content" id="tb-feedback-form" novalidate>
+      <div class="modal-header">
+        <h2 class="modal-title h5 border-0 pb-0" id="tb-feedback-title"><i class="bi bi-chat-left-text me-2 text-accent"></i>Send feedback</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body" id="tb-feedback-step-write">
+        <p class="small text-muted">Tell the TakwimuBridge team what happened, what was hard, or what would make the tool better for your work. We read every message.</p>
+
+        <fieldset class="mb-3">
+          <legend class="form-label small fw-semibold mb-2">What is it about?</legend>
+          <div class="tb-feedback-kinds">
+            <input type="radio" class="btn-check" name="tb-feedback-kind" id="tb-feedback-kind-problem" value="problem" checked>
+            <label class="btn btn-outline-primary btn-sm" for="tb-feedback-kind-problem"><i class="bi bi-bug me-1"></i>Something isn't working</label>
+            <input type="radio" class="btn-check" name="tb-feedback-kind" id="tb-feedback-kind-confusing" value="confusing">
+            <label class="btn btn-outline-primary btn-sm" for="tb-feedback-kind-confusing"><i class="bi bi-question-circle me-1"></i>Hard to use</label>
+            <input type="radio" class="btn-check" name="tb-feedback-kind" id="tb-feedback-kind-idea" value="idea">
+            <label class="btn btn-outline-primary btn-sm" for="tb-feedback-kind-idea"><i class="bi bi-lightbulb me-1"></i>Idea or request</label>
+            <input type="radio" class="btn-check" name="tb-feedback-kind" id="tb-feedback-kind-other" value="other">
+            <label class="btn btn-outline-primary btn-sm" for="tb-feedback-kind-other"><i class="bi bi-chat-dots me-1"></i>Something else</label>
+          </div>
+        </fieldset>
+
+        <div class="mb-3">
+          <label class="form-label small fw-semibold" for="tb-feedback-message">Your message</label>
+          <textarea class="form-control" id="tb-feedback-message" rows="5" maxlength="5000" required
+            placeholder="What were you doing, what did you expect, and what happened instead?"></textarea>
+          <div class="invalid-feedback" id="tb-feedback-message-error">Please write a message.</div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label small fw-semibold" for="tb-feedback-email">Your email <span class="fw-normal text-muted">(optional, if you'd like a reply)</span></label>
+          <input type="email" class="form-control" id="tb-feedback-email" autocomplete="email" maxlength="254"
+            value="{% if user.is_authenticated %}{{ user.email }}{% endif %}">
+          <div class="invalid-feedback" id="tb-feedback-email-error">That email address doesn't look right.</div>
+        </div>
+
+        <div class="d-flex align-items-start gap-2 small mb-1">
+          <input class="form-check-input flex-shrink-0 mt-1" type="checkbox" id="tb-feedback-include" checked>
+          <label class="form-check-label" for="tb-feedback-include">Include technical details to help us find the problem: the page, your browser and screen size, and recent error messages.</label>
+        </div>
+        <details class="small">
+          <summary class="text-muted">See exactly what's included</summary>
+          <pre class="tb-feedback-preview" id="tb-feedback-preview"></pre>
+        </details>
+        <p class="small text-muted mt-2 mb-0"><i class="bi bi-shield-lock me-1"></i>Your projects and transcripts are never included.</p>
+
+        <div class="alert alert-danger small py-2 mt-3 mb-0 d-none" id="tb-feedback-error" role="alert"></div>
+      </div>
+
+      <div class="modal-body text-center py-4 d-none tb-feedback-thanks" id="tb-feedback-step-thanks" tabindex="-1">
+        <i class="bi bi-check-circle-fill text-accent"></i>
+        <h3 class="h5 mt-2">Thank you!</h3>
+        <p class="text-muted mb-0" id="tb-feedback-thanks-text">Your feedback has reached the TakwimuBridge team.</p>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" id="tb-feedback-cancel">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="tb-feedback-send"><i class="bi bi-send me-1"></i>Send feedback</button>
+        <button type="button" class="btn btn-primary d-none" data-bs-dismiss="modal" id="tb-feedback-close">Close</button>
+      </div>
+    </form>
+  </div>
+</div>

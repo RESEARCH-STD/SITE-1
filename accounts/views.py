@@ -1,15 +1,17 @@
+from django.conf import settings
 from django.contrib.auth import login
-from django.urls import reverse_lazy
+from django.contrib.auth import views as auth_views
+from django.shortcuts import resolve_url
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.generic import CreateView
 
+from .context_processors import site_name
 from .forms import SignUpForm
 
 
 class SignUpView(CreateView):
     form_class = SignUpForm
     template_name = "registration/signup.html"
-    success_url = reverse_lazy("datasets:catalog")
 
     def _next(self):
         """Where to go after signing up, if a safe address was passed (e.g. by the QDA tool)."""
@@ -26,9 +28,19 @@ class SignUpView(CreateView):
         return context
 
     def get_success_url(self):
-        return self._next() or super().get_success_url()
+        # Otherwise the same page as after signing in: the dataset catalogue on
+        # the SST website, the tool's dashboard when it runs on its own.
+        return self._next() or resolve_url(settings.LOGIN_REDIRECT_URL)
 
     def form_valid(self, form):
         response = super().form_valid(form)
         login(self.request, self.object, backend="accounts.backends.EmailOrUsernameBackend")
         return response
+
+
+class PasswordResetView(auth_views.PasswordResetView):
+    """Django's, with the site's name in the email."""
+
+    @property
+    def extra_email_context(self):
+        return {"brand": site_name()}

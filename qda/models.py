@@ -173,3 +173,44 @@ class CodingTheme(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["coding", "theme"], name="qda_coding_theme_unique"),
         ]
+
+
+class Feedback(models.Model):
+    """A message sent with the tool's "Send feedback" button (qda/feedback.py)."""
+
+    KIND_CHOICES = [
+        ("problem", "Something isn't working"),
+        ("confusing", "Something is hard to use"),
+        ("idea", "An idea or request"),
+        ("other", "Something else"),
+    ]
+    STATUS_CHOICES = [
+        ("new", "New"),
+        ("reviewing", "Being looked at"),
+        ("resolved", "Resolved"),
+    ]
+
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="qda_feedback",
+        help_text="Empty if the sender wasn't signed in.",
+    )
+    email = models.EmailField(blank=True, help_text="Where to reply, if the sender gave an address.")
+    kind = models.CharField(max_length=20, choices=KIND_CHOICES, default="problem")
+    message = models.TextField()
+    page = models.CharField(max_length=300, blank=True, help_text="The page the sender was on.")
+    details = models.JSONField(
+        default=dict, blank=True,
+        help_text="Browser, screen size and recent error messages, if the sender included them.",
+    )
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="new", db_index=True)
+    notes = models.TextField(blank=True, help_text="For the team: what was done about it. The sender doesn't see this.")
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "feedback message"
+        verbose_name_plural = "feedback"
+
+    def __str__(self):
+        text = " ".join(self.message.split())
+        return (text[:77] + "…") if len(text) > 80 else text

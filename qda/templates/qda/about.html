@@ -80,10 +80,12 @@
 <h2 data-anchor-id="what-later-versions-could-add">What later versions could add</h2>
 <p>Per SST’s own functional description, later versions could add: codebooks as reusable templates, inter-coder reliability checks, team/multi-user projects with shared codebooks, more advanced compound queries (“Pollution AND Weak Enforcement”, or “Pollution among District A respondents”), relationship/network maps between codes, and more sophisticated FGD speaker-level analysis. AI-suggested codes, which the researcher accepts or rejects like proofreading, are planned next. The data model here (themes with a parent/child hierarchy, and codings that can carry multiple theme IDs) is deliberately structured so those features can be added without a redesign.</p>
 </section>
+{% if not qda_standalone %}
 <section id="part-of-sst-takwimubridge" class="level2">
 <h2 data-anchor-id="part-of-sst-takwimubridge">Part of SST’s TakwimuBridge tools</h2>
 <p>TakwimuBridge QDA sits alongside the <a href="{% url 'datasets:catalog' %}">TakwimuBridge data catalogue</a> on the <a href="{% url 'core:home' %}">Sustainable Solutions Tanzania website</a>, where students share and download research datasets. One SST account signs you in to both.</p>
 </section>
+{% endif %}
 <section id="credits" class="level2">
 <h2 data-anchor-id="credits">Credits</h2>
 <p>Functional description and user guide: <strong>Sustainable Solutions Tanzania (SST)</strong>. Built with <a href="https://www.djangoproject.com/">Django</a> and Bootstrap 5. Charts by <a href="https://www.chartjs.org/">Chart.js</a>, word clouds by <a href="https://wordcloud2-js.timdream.org/">wordcloud2.js</a>, spreadsheet export by <a href="https://sheetjs.com/">SheetJS</a>, DOCX import by <a href="https://github.com/mwilliamson/mammoth.js">mammoth.js</a>.</p>

@@ -1,0 +1,57 @@
+{% load static %}<!DOCTYPE html>
+{# Layout of the sign-up and password pages (templates/registration/) when the #}
+{# tool runs as its own website (settings.QDA_STANDALONE). They're written for  #}
+{# the SST website's layout, so the few classes they use are styled here.      #}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}{{ site_name }}{% endblock %}</title>
+<link rel="icon" href="{% static 'qda/img/logo.svg' %}" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'qda/css/bootstrap-icons.css' %}">
+<link rel="stylesheet" href="{% static 'qda/css/takwimubridge.min.css' %}">
+<style>
+  body.tb-account-page { padding-left: 0; display: flex; flex-direction: column; min-height: 100vh; }
+  .tb-account-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    padding: .85rem clamp(1rem, 4vw, 2.5rem); background: linear-gradient(160deg, #0E2A5C 0%, #0A1D40 100%); }
+  .tb-account-top .tb-brand { padding: 0; }
+  .tb-account-top-links { display: flex; gap: 1.25rem; font-size: .88rem; }
+  .tb-account-top-links a { color: rgba(255, 255, 255, .78); text-decoration: none; }
+  .tb-account-top-links a:hover { color: #fff; }
+  .tb-account-page main { flex: 1; }
+  /* The tool's stylesheet has no Bootstrap column grid; the pages need just this. */
+  .tb-account-page main .container { margin: 0 auto; padding-left: 1rem; padding-right: 1rem; }
+  .tb-account-page main .row { display: flex; justify-content: center; }
+  .tb-account-page main .row > [class*="col-"] { width: 100%; max-width: 30rem; }
+  .tb-account-page main .row > .col-lg-6 { max-width: 36rem; }
+  .tb-account-page main h1 { font-family: "Space Grotesk", "Inter", sans-serif; font-weight: 700; color: var(--tb-ink); }
+  .tb-account-page .form-card { background: #fff; border: 1px solid var(--tb-line); border-radius: .9rem;
+    box-shadow: 0 10px 40px rgba(27, 79, 156, .1); padding: 1.75rem; }
+  .tb-account-page .btn-lg { font-size: 1rem; padding: .6rem 1rem; }
+  .tb-account-foot { color: var(--tb-muted); font-size: .78rem; text-align: center; padding: 1.25rem 1rem 1.75rem; }
+  @media (max-width: 575.98px) { .tb-account-top-links { display: none; } .tb-account-page .form-card { padding: 1.25rem; } }
+</style>
+</head>
+<body class="tb-account-page">
+<header class="tb-account-top">
+  <a class="tb-brand" href="{% url 'qda:dashboard' %}">
+    <img src="{% static 'qda/img/logo.svg' %}" alt="" width="34" height="34">
+    <span class="tb-brand-text">
+      <span class="tb-brand-name">TakwimuBridge</span>
+      <span class="tb-brand-sub">Qualitative Data Analysis</span>
+    </span>
+  </a>
+  <nav class="tb-account-top-links" aria-label="Help">
+    <a href="{% url 'qda:guide' %}">User Guide</a>
+    <a href="{% url 'qda:about' %}">About</a>
+  </nav>
+</header>
+<main>
+{% block content %}{% endblock %}
+</main>
+<footer class="tb-account-foot">© {% now "Y" %} Sustainable Solutions Tanzania (SST) · TakwimuBridge QDA{% if sst_url %} · <a href="{{ sst_url }}">SST website</a>{% endif %}</footer>
+</body>
+</html>

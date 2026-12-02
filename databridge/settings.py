@@ -90,6 +90,18 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = 'databridge.urls'
 
+# TakwimuBridge QDA as a website of its own (e.g. takwimubridge.pythonanywhere.com):
+# the tool at the site root, with its own sign-in, account pages and admin, and
+# none of the SST website or dataset catalogue. See databridge/urls_qda.py.
+QDA_STANDALONE = os.environ.get("DJANGO_QDA_STANDALONE", "False") == "True"
+if QDA_STANDALONE:
+    ROOT_URLCONF = 'databridge.urls_qda'
+    LOGIN_URL = 'qda:welcome'
+    LOGIN_REDIRECT_URL = 'qda:dashboard'
+    LOGOUT_REDIRECT_URL = 'qda:welcome'
+# Optional link to the SST website from the standalone tool, e.g. https://example.org
+SST_WEBSITE_URL = os.environ.get("DJANGO_SST_WEBSITE_URL", "")
+
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
@@ -219,6 +231,11 @@ EMAIL_CONFIGURED = bool(EMAIL_HOST) or DEBUG
 QDA_ALLOW_GUESTS = os.environ.get("DJANGO_QDA_ALLOW_GUESTS", "True") == "True"
 # Largest single project upload (transcripts included), after unzipping.
 QDA_MAX_UPLOAD_BYTES = int(os.environ.get("DJANGO_QDA_MAX_UPLOAD_MB") or "30") * 1024 * 1024
+# Who gets an email when someone sends feedback from the tool (comma-separated;
+# needs outgoing email). Feedback is always listed in the admin either way.
+QDA_FEEDBACK_EMAILS = [
+    address.strip() for address in os.environ.get("DJANGO_QDA_FEEDBACK_EMAILS", "").split(",") if address.strip()
+]
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field

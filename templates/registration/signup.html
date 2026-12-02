@@ -1,5 +1,5 @@
-{% extends "base.html" %}
-{% block title %}Sign Up | Sustainable Solutions Tanzania{% endblock %}
+{% extends account_base|default:"base.html" %}
+{% block title %}Sign Up | {{ site_name }}{% endblock %}
 
 {% block content %}
 <div class="container py-5">
@@ -7,7 +7,7 @@
 <div class="col-lg-6">
 <h1 class="h3 mb-4 text-center">Create Your Account</h1>
 <div class="form-card">
-<p class="text-muted small">One free account for SST's tools: the TakwimuBridge data catalogue and TakwimuBridge QDA.</p>
+<p class="text-muted small">{% if qda_standalone %}A free account for TakwimuBridge QDA. Your projects are saved to it as you work, so you can carry on from any computer.{% else %}One free account for SST's tools: the TakwimuBridge data catalogue and TakwimuBridge QDA.{% endif %}</p>
 <form method="post" novalidate>
 {% csrf_token %}
 {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}

@@ -18,6 +18,23 @@
 {# Settings for the scripts: who is signed in, page addresses, the sync API. #}
 {{ qda_config|json_script:"tb-config" }}
 <script>window.TB_CONFIG = JSON.parse(document.getElementById("tb-config").textContent);</script>
+{# The last few script errors on this page, which "Send feedback" can include. #}
+<script>
+window.TB_ERRORS = [];
+(function () {
+  function keep(text) {
+    window.TB_ERRORS.push({ time: new Date().toISOString(), error: String(text).slice(0, 300) });
+    if (window.TB_ERRORS.length > 5) window.TB_ERRORS.shift();
+  }
+  window.addEventListener("error", function (e) {
+    keep((e.message || "Error") + (e.filename ? " (" + e.filename.split("/").pop() + ":" + e.lineno + ")" : ""));
+  });
+  window.addEventListener("unhandledrejection", function (e) {
+    var reason = e.reason;
+    keep("Unhandled: " + (reason && reason.message ? reason.message : reason));
+  });
+})();
+</script>
 
 {# Everything below is deferred: it runs, in this order, before DOMContentLoaded. #}
 <script src="{% static 'qda/js/vendor/bootstrap.bundle.min.js' %}" defer></script>
@@ -32,6 +49,7 @@
 <script src="{% static 'qda/js/coding-ui.js' %}" defer></script>
 <script src="{% static 'qda/js/charts.js' %}" defer></script>
 <script src="{% static 'qda/js/export.js' %}" defer></script>
+<script src="{% static 'qda/js/feedback.js' %}" defer></script>
 {% block extra_head %}{% endblock %}
 </head>
 <body class="fullcontent quarto-light{% block body_class %}{% endblock %}">
@@ -51,11 +69,12 @@
 {% block footer %}
 <footer class="footer">
   <div class="nav-footer">
-    <div class="nav-footer-left"><p>© {% now "Y" %} Sustainable Solutions Tanzania (SST) · <a href="{% url 'core:home' %}">SST website</a></p></div>
+    <div class="nav-footer-left"><p>© {% now "Y" %} Sustainable Solutions Tanzania (SST){% if sst_url %} · <a href="{{ sst_url }}">SST website</a>{% endif %}</p></div>
     <div class="nav-footer-center">&nbsp;</div>
     <div class="nav-footer-right"><p>{% if user.is_authenticated %}Your projects are kept in your account and in this browser.{% else %}Working without an account — your projects stay in this browser.{% endif %}</p></div>
   </div>
 </footer>
 {% endblock %}
+{% include "qda/_feedback.html" %}
 </body>
 </html>

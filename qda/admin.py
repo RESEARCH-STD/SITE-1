@@ -14,6 +14,9 @@ break the project documents they sync. What admins can do:
   * Delete for good (the normal delete action).
 
 Deactivating a researcher is done on their user account (Active box).
+
+Feedback sent with the tool's "Send feedback" button is listed here too,
+newest first; mark each one as being looked at or resolved.
 """
 
 import io
@@ -28,7 +31,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import format_html, format_html_join
 
-from .models import Analysis, Coding, Project, Source, Theme
+from .models import Analysis, Coding, Feedback, Project, Source, Theme
 from .sync import project_document
 
 DEMO_PROJECT_ID = "proj-demo-community-perceptions"
@@ -314,3 +317,54 @@ class CodingAdmin(ReadOnlyMixin, admin.ModelAdmin):
     @admin.display(description="researcher", ordering="project__owner__username")
     def owner(self, obj):
         return obj.project.owner.get_username()
+
+
+@admin.register(Feedback)
+class FeedbackAdmin(admin.ModelAdmin):
+    list_display = ("created_at", "kind", "summary", "sender", "page", "status")
+    list_filter = ("status", "kind", "created_at")
+    search_fields = ("message", "email", "user__username", "user__email", "page", "notes")
+    date_hierarchy = "created_at"
+    actions = ["mark_reviewing", "mark_resolved", "mark_new"]
+    fields = ("status", "notes", "created_at", "kind", "message", "sender", "email", "page", "details_view")
+    readonly_fields = ("created_at", "kind", "message", "sender", "email", "page", "details_view")
+
+    def has_add_permission(self, request):
+        return False  # feedback comes from the tool
+
+    @admin.display(description="Message")
+    def summary(self, obj):
+        return str(obj)
+
+    @admin.display(description="From", ordering="user__username")
+    def sender(self, obj):
+        if obj.user:
+            url = reverse("admin:accounts_user_change", args=[obj.user.pk])
+            return format_html('<a href="{}">{}</a>', url, obj.user.get_username())
+        return obj.email or "Not signed in"
+
+    @admin.display(description="Technical details")
+    def details_view(self, obj):
+        if not obj.details:
+            return "None sent"
+        return format_html(
+            '<pre style="white-space:pre-wrap;margin:0">{}</pre>',
+            json.dumps(obj.details, indent=2, ensure_ascii=False),
+        )
+
+    def _set_status(self, request, queryset, status):
+        n = queryset.update(status=status)
+        label = dict(Feedback.STATUS_CHOICES)[status]
+        self.message_user(request, f"{n} message{'s' if n != 1 else ''} marked as “{label}”.", messages.SUCCESS)
+
+    @admin.action(description="Mark as being looked at")
+    def mark_reviewing(self, request, queryset):
+        self._set_status(request, queryset, "reviewing")
+
+    @admin.action(description="Mark as resolved")
+    def mark_resolved(self, request, queryset):
+        self._set_status(request, queryset, "resolved")
+
+    @admin.action(description="Mark as new")
+    def mark_new(self, request, queryset):
+        self._set_status(request, queryset, "new")

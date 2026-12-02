@@ -20,9 +20,9 @@
     </div>
   </div></div></div>
   <div class="g-col-12 g-col-lg-6"><div class="card h-100"><div class="card-body">
-    <h2 class="h5">One account for SST's tools</h2>
+    <h2 class="h5">{% if qda_standalone %}About your account{% else %}One account for SST's tools{% endif %}</h2>
     <ul class="mb-3">
-      <li>The same account signs you in to the <a href="{% url 'datasets:catalog' %}">TakwimuBridge data catalogue</a>, where students share and download research datasets.</li>
+      {% if not qda_standalone %}<li>The same account signs you in to the <a href="{% url 'datasets:catalog' %}">TakwimuBridge data catalogue</a>, where students share and download research datasets.</li>{% endif %}
       <li>Your projects are saved to your account as you work, and nobody else can see them.</li>
       <li>Deleted a project by mistake? It goes to a trash that SST's administrators can restore from.</li>
     </ul>

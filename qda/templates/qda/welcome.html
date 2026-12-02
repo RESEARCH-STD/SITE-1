@@ -8,9 +8,10 @@
 {% block title_block %}{% endblock %}
 {% block footer %}{% endblock %}
 {% block content %}
+{% url 'qda:welcome' as welcome_url %}
 <div class="tb-landing-wrap">
   <section class="tb-landing-intro">
-    <a class="tb-brand" href="{% url 'core:home' %}" title="Sustainable Solutions Tanzania">
+    <a class="tb-brand" href="{{ sst_url|default:welcome_url }}" title="Sustainable Solutions Tanzania">
       <img src="{% static 'qda/img/logo.svg' %}" alt="" width="40" height="40">
       <span class="tb-brand-text">
         <span class="tb-brand-name">TakwimuBridge</span>
@@ -37,7 +38,7 @@
     <div class="card tb-landing-card">
       <div class="card-body">
         <h2 id="tb-land-title">Welcome</h2>
-        <p class="small text-muted">Sign in with your SST account — the same one you use for the TakwimuBridge data catalogue. Your projects are kept in your account and follow you to any computer.</p>
+        <p class="small text-muted">{% if qda_standalone %}Sign in to your TakwimuBridge account.{% else %}Sign in with your SST account — the same one you use for the TakwimuBridge data catalogue.{% endif %} Your projects are kept in your account and follow you to any computer.</p>
 
         <form method="post" action="{% url 'qda:welcome' %}" novalidate id="tb-land-form">
           {% csrf_token %}
@@ -82,7 +83,8 @@
     <nav class="tb-landing-links" aria-label="Help">
       <a href="{% url 'qda:guide' %}"><i class="bi bi-journal-text me-1"></i>User Guide</a>
       <a href="{% url 'qda:about' %}"><i class="bi bi-info-circle me-1"></i>About &amp; Scope</a>
-      <a href="{% url 'core:home' %}"><i class="bi bi-house me-1"></i>SST website</a>
+      <a href="#tb-feedback" data-bs-toggle="modal" data-bs-target="#tb-feedback" id="tb-land-feedback"><i class="bi bi-chat-left-text me-1"></i>Send feedback</a>
+      {% if sst_url %}<a href="{{ sst_url }}"><i class="bi bi-house me-1"></i>SST website</a>{% endif %}
     </nav>
   </section>
 </div>

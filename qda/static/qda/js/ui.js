@@ -339,17 +339,23 @@
     var sidebar = document.getElementById("tb-sidebar");
     if (!sidebar) return;
     var page = normalizePath(location.pathname);
-    Array.prototype.forEach.call(sidebar.querySelectorAll(".tb-nav-link"), function (a) {
-      if (normalizePath(new URL(a.href, location.href).pathname) === page) {
-        a.classList.add("active");
-        a.setAttribute("aria-current", "page");
-      }
-    });
     function setOpen(open) {
       document.body.classList.toggle("tb-sidebar-open", open);
       var toggle = document.getElementById("tb-sidebar-toggle");
       if (toggle) toggle.setAttribute("aria-expanded", open ? "true" : "false");
     }
+    Array.prototype.forEach.call(sidebar.querySelectorAll(".tb-nav-link"), function (a) {
+      // "#…" links (e.g. Send feedback) open something on this page; they
+      // aren't pages, so never "current", and they close the phone sidebar.
+      if ((a.getAttribute("href") || "").charAt(0) === "#") {
+        a.addEventListener("click", function () { setOpen(false); });
+        return;
+      }
+      if (normalizePath(new URL(a.href, location.href).pathname) === page) {
+        a.classList.add("active");
+        a.setAttribute("aria-current", "page");
+      }
+    });
     var toggle = document.getElementById("tb-sidebar-toggle");
     if (toggle) toggle.addEventListener("click", function () { setOpen(!document.body.classList.contains("tb-sidebar-open")); });
     var backdrop = document.getElementById("tb-sidebar-backdrop");

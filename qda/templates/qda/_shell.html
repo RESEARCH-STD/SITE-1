@@ -32,7 +32,8 @@
     <a class="tb-nav-link" href="{% url 'qda:account' %}"><i class="bi bi-person-circle"></i><span>My Account</span></a>
     <a class="tb-nav-link" href="{% url 'qda:guide' %}"><i class="bi bi-journal-text"></i><span>User Guide</span></a>
     <a class="tb-nav-link" href="{% url 'qda:about' %}"><i class="bi bi-info-circle"></i><span>About &amp; Scope</span></a>
-    <a class="tb-nav-link" href="{% url 'core:home' %}"><i class="bi bi-house"></i><span>SST website</span></a>
+    <a class="tb-nav-link" href="#tb-feedback" data-bs-toggle="modal" data-bs-target="#tb-feedback" id="tb-nav-feedback"><i class="bi bi-chat-left-text"></i><span>Send feedback</span></a>
+    {% if sst_url %}<a class="tb-nav-link" href="{{ sst_url }}"><i class="bi bi-house"></i><span>SST website</span></a>{% endif %}
   </nav>
 
   <div class="tb-sidebar-footer" id="tb-sidebar-note">
